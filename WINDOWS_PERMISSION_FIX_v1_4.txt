@@ -1,0 +1,27 @@
+ALL-IN-ONE-AI v1.4 - Windows Permission Fix
+
+Fixed error:
+[WinError 5] Access is denied while preparing dataset\images\train
+(or the corresponding validation/labels folders).
+
+Why it happened:
+The previous Object AI code used shutil.rmtree() to delete train/val
+directories before rebuilding the dataset. On some Windows PCs, Explorer,
+antivirus, indexing, cloud sync, or a stale Python process can temporarily
+lock those directories.
+
+What changed:
+Object AI now creates a fresh dataset build every time, for example:
+
+dataset\build_20261010_201100_123\images\train
+dataset\build_20261010_201100_123\images\val
+dataset\build_20261010_201100_123\labels\train
+dataset\build_20261010_201100_123\labels\val
+
+The stable file dataset\data.yaml automatically points YOLO to the latest
+build. No train/val folder deletion is required.
+
+Recommended project location:
+C:\ALL_IN_ONE_AI_PROJECTS\Your_Project
+
+Avoid OneDrive-synchronised project folders where possible.

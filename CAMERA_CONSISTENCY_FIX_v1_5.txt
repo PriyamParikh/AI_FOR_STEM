@@ -1,0 +1,56 @@
+ALL-IN-ONE-AI v1.5 - CAMERA CONSISTENCY FIX
+================================================
+
+Issue fixed
+-----------
+The camera scanner could show Camera 0 as the external webcam, while Pose AI
+or Object AI could open the internal laptop camera using the same index 0.
+
+Root cause
+----------
+Different parts of the suite used different OpenCV backends:
+
+Scanner / preview:
+    cv2.VideoCapture(index, cv2.CAP_DSHOW)
+
+Some module code:
+    cv2.VideoCapture(index)
+
+On Windows, camera index numbers are backend-specific. Therefore "0" through
+DirectShow is not guaranteed to be the same physical device as "0" through
+MSMF/default OpenCV.
+
+A second problem was the old fallback:
+    DirectShow fails -> cv2.VideoCapture(index)
+
+If the external camera was temporarily busy, this could silently open the
+internal camera instead.
+
+v1.5 fix
+--------
+1. Camera scanning uses DirectShow on Windows.
+2. Camera preview uses DirectShow.
+3. Image AI uses the shared DirectShow camera function.
+4. Pose AI uses the shared DirectShow camera function.
+5. Object AI now also uses the shared DirectShow camera function.
+6. Object AI image capture no longer hard-codes cv2.VideoCapture(0).
+7. Object AI now has Camera + Preview controls for image capture.
+8. Object AI real-time detection inherits the launcher camera index.
+9. HTML camera preview uses the exact same shared camera function.
+10. Silent fallback to another Windows backend has been removed.
+
+Important
+---------
+If Camera 0 is busy, the software will now report that Camera 0 cannot be
+opened instead of silently opening another physical webcam.
+
+Verification
+------------
+Run:
+    05_TEST_CAMERA_MAPPING.bat
+
+If Camera 0 shows the external webcam there, selecting Camera 0 in Image AI,
+Object AI and Pose AI will use that same external webcam.
+
+Always close the preview window (Q or ESC), or press Stop Preview in HTML,
+before starting real-time detection.

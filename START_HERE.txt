@@ -1,0 +1,43 @@
+ALL-IN-ONE-AI COMPLETE v1.3
+================================
+
+This is the complete package. No separate patch folder is required.
+
+FIRST TIME ONLY
+---------------
+1. Double-click: 01_INSTALL_REQUIREMENTS.bat
+2. Double-click: 02_VERIFY_ALL_IN_ONE_AI.bat
+
+NORMAL PYTHON GUI
+-----------------
+Double-click:
+03_RUN_PYTHON_GUI.bat
+
+HTML / BROWSER GUI
+------------------
+Double-click:
+04_RUN_HTML_GUI.bat
+
+The browser opens:
+http://127.0.0.1:8765
+
+HTML CAMERA WORKFLOW
+--------------------
+1. Scan Cameras 0-9
+2. Select the required camera
+3. Click Use Camera
+4. Click Start Preview
+5. Confirm the live stream
+6. Stop Preview before opening a vision module
+7. Press Verify Modules
+8. Confirm IMAGE / OBJECT / POSE / AUDIO / DATA all show FOUND
+9. Open the required AI module
+
+IMPORTANT
+---------
+The HTML page is the launcher and camera manager.
+The five proven ML trainers still run as Python applications because they
+use OpenCV, Ultralytics/PyTorch, scikit-learn, local file access, .joblib
+pipelines and YOLO .pt files.
+
+The selected HTML camera index is passed to Image AI, Object AI and Pose AI.
