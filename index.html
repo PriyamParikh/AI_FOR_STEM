@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALL IN ONE AI — 5-in-1 STEM Trainer</title>
+<style>
+:root{
+  --bg:#f3f4f6; --panel:#ffffff; --text:#111827; --muted:#64748b;
+  --line:#d8dee8; --blue:#2563eb; --green:#16a34a; --purple:#7c3aed;
+  --orange:#ea580c; --teal:#0891b2;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--text)}
+.wrap{max-width:1450px;margin:0 auto;padding:18px}
+.hero{background:#e5e7eb;border-radius:20px;padding:22px 24px;display:flex;justify-content:space-between;gap:20px;align-items:center}
+.hero h1{margin:0;font-size:34px}
+.hero p{margin:8px 0 0;color:#334155}
+.badge{padding:14px 22px;border-radius:15px;background:#eef2f7;font-weight:700;white-space:nowrap}
+.camera,.module-check{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.camera h2,.module-check h2{margin:0 0 10px;font-size:20px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select,input,button{font:inherit;border-radius:9px;border:1px solid #aeb8c5;padding:10px 12px}
+input{width:105px}
+button{cursor:pointer;background:#fff;font-weight:700}
+button.primary{background:#2563eb;color:white;border-color:#2563eb}
+button.stop{background:#dc2626;color:white;border-color:#dc2626}
+.status{margin-top:10px;color:#334155;min-height:21px}
+.status.error{color:#b91c1c;font-weight:700}
+.status.ok{color:#166534;font-weight:700}
+.preview-shell{margin-top:14px;background:#111827;border-radius:14px;overflow:hidden;min-height:160px;display:grid;place-items:center}
+.preview-shell img{display:none;width:100%;max-height:460px;object-fit:contain;background:#111827}
+.preview-placeholder{color:#cbd5e1;padding:35px;text-align:center}
+.module-list{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.mod-status{padding:10px;border-radius:10px;background:#eef2f7;font-size:13px;text-align:center}
+.mod-status.good{background:#dcfce7;color:#166534}
+.mod-status.bad{background:#fee2e2;color:#991b1b}
+.path-info{margin-top:10px;font-size:12px;color:#475569;white-space:pre-wrap;word-break:break-all}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;background:var(--accent)}
+.card h2{margin:0 0 4px;color:var(--accent);font-size:24px}
+.card .sub{font-weight:700;margin-bottom:14px}
+.card p{color:#334155;min-height:44px}
+.card button{width:100%;background:var(--accent);color:#fff;border-color:var(--accent);padding:12px}
+.blue{--accent:var(--blue)} .green{--accent:var(--green)} .purple{--accent:var(--purple)}
+.orange{--accent:var(--orange)} .teal{--accent:var(--teal)}
+.full{grid-column:1/-1}
+.note{margin-top:16px;font-size:13px;color:#64748b}
+@media(max-width:850px){
+  .grid{grid-template-columns:1fr}.full{grid-column:auto}
+  .hero{align-items:flex-start;flex-direction:column}
+  .module-list{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div>
+      <h1>ALL IN ONE AI</h1>
+      <p>5-in-1 artificial-intelligence laboratory for STEM learners</p>
+    </div>
+    <div class="badge">LEARN · TRAIN · TEST · EXPLAIN</div>
+  </div>
+
+  <section class="camera">
+    <h2>Camera Setup and Preview</h2>
+
+    <div class="controls">
+      <button id="scanBtn" class="primary">Scan Cameras 0–9</button>
+
+      <select id="cameraSelect">
+        <option value="0">Camera 0</option>
+      </select>
+
+      <label>
+        Manual index
+        <input id="manualIndex" type="number" min="0" max="20" value="{{ selected_camera }}">
+      </label>
+
+      <button id="useBtn">Use Camera</button>
+      <button id="previewBtn">Start Preview</button>
+      <button id="stopBtn" class="stop">Stop Preview</button>
+    </div>
+
+    <div id="status" class="status">Backend ready check pending…</div>
+
+    <div class="preview-shell">
+      <div id="previewPlaceholder" class="preview-placeholder">
+        Select a camera and press Start Preview.
+      </div>
+      <img id="preview" alt="Camera preview">
+    </div>
+  </section>
+
+  <section class="module-check">
+    <div class="controls">
+      <h2 style="margin-right:auto">Python Module Check</h2>
+      <button id="verifyBtn" class="primary">Verify Modules</button>
+    </div>
+    <div id="moduleList" class="module-list"></div>
+    <div id="pathInfo" class="path-info"></div>
+  </section>
+
+  <div class="grid">
+
+    <section class="card blue">
+      <h2>IMAGE AI</h2>
+      <div class="sub">Single-Image Classifier</div>
+      <p>Whole-frame image classification using webcam/images and conventional ML.</p>
+      <button onclick="launchModule('image')">OPEN IMAGE AI</button>
+    </section>
+
+    <section class="card green">
+      <h2>OBJECT AI</h2>
+      <div class="sub">YOLO Multi-Object Detector</div>
+      <p>Annotate images, train YOLO, and detect several objects in one camera frame.</p>
+      <button onclick="launchModule('object')">OPEN OBJECT AI</button>
+    </section>
+
+    <section class="card purple">
+      <h2>POSE AI</h2>
+      <div class="sub">Personalised Pose Classifier</div>
+      <p>Record named poses, extract YOLO keypoints, train ML models, and recognise poses live.</p>
+      <button onclick="launchModule('pose')">OPEN POSE AI</button>
+    </section>
+
+    <section class="card orange">
+      <h2>AUDIO AI</h2>
+      <div class="sub">Microphone Sound Classifier</div>
+      <p>Record labelled sounds, extract acoustic features, compare ML models, and test live.</p>
+      <button onclick="launchModule('audio')">OPEN AUDIO AI</button>
+    </section>
+
+    <section class="card teal full">
+      <h2>DATA AI</h2>
+      <div class="sub">CSV & Excel ML Trainer</div>
+      <p>Load structured data, detect types, preprocess automatically, train classification/regression models and export predictions.</p>
+      <button onclick="launchModule('data')">OPEN DATA AI</button>
+    </section>
+
+  </div>
+
+  <div class="note">
+    v1.3 automatically searches the project tree for the existing Python module files.
+  </div>
+
+</div>
+
+<script>
+const statusEl = document.getElementById("status");
+const cameraSelect = document.getElementById("cameraSelect");
+const manualIndex = document.getElementById("manualIndex");
+const preview = document.getElementById("preview");
+const previewPlaceholder = document.getElementById("previewPlaceholder");
+const moduleList = document.getElementById("moduleList");
+const pathInfo = document.getElementById("pathInfo");
+
+function setStatus(message, kind="") {
+  statusEl.textContent = message;
+  statusEl.className = "status " + kind;
+}
+
+async function api(url, options={}) {
+  const response = await fetch(url, {
+    cache: "no-store",
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    },
+    ...options
+  });
+
+  let data = {};
+
+  try {
+    data = await response.json();
+  } catch (_) {}
+
+  if (!response.ok) {
+    throw new Error(data.error || `HTTP ${response.status}`);
+  }
+
+  return data;
+}
+
+function currentIndex() {
+  const manual = manualIndex.value.trim();
+
+  if (manual !== "") {
+    return parseInt(manual, 10);
+  }
+
+  return parseInt(cameraSelect.value, 10);
+}
+
+async function verifyModules() {
+  moduleList.innerHTML = "";
+  pathInfo.textContent = "Searching for module files...";
+
+  try {
+    const data = await api("/api/modules");
+
+    const order = ["image","object","pose","audio","data"];
+
+    for (const name of order) {
+      const info = data.modules[name];
+
+      const div = document.createElement("div");
+      div.className = "mod-status " + (info.found ? "good" : "bad");
+      div.innerHTML =
+        `<b>${name.toUpperCase()}</b><br>` +
+        (info.found ? "FOUND" : "NOT FOUND");
+
+      if (info.path) {
+        div.title = info.path;
+      }
+
+      moduleList.appendChild(div);
+    }
+
+    const foundLines = order.map(name => {
+      const i = data.modules[name];
+      return `${name.toUpperCase()}: ${i.path || "NOT FOUND"}`;
+    });
+
+    pathInfo.textContent =
+      "Search roots:\n" +
+      data.search_roots.join("\n") +
+      "\n\nResolved modules:\n" +
+      foundLines.join("\n");
+
+  } catch (err) {
+    pathInfo.textContent = "Module verification failed: " + err.message;
+  }
+}
+
+async function healthCheck() {
+  try {
+    const data = await api("/api/health");
+    setStatus(data.message, "ok");
+  } catch (err) {
+    setStatus(
+      "Backend connection failed: " + err.message,
+      "error"
+    );
+  }
+}
+
+document.getElementById("scanBtn").addEventListener("click", async () => {
+  setStatus("Scanning cameras with Python/OpenCV...");
+
+  try {
+    const data = await api("/api/cameras?max=10");
+
+    cameraSelect.innerHTML = "";
+
+    if (!data.cameras.length) {
+      cameraSelect.innerHTML =
+        '<option value="0">No camera found</option>';
+
+      setStatus(
+        "No camera was detected by OpenCV.",
+        "error"
+      );
+
+      return;
+    }
+
+    for (const cam of data.cameras) {
+      const option = document.createElement("option");
+
+      option.value = cam.index;
+      option.textContent =
+        `Camera ${cam.index} — ${cam.width}×${cam.height}`;
+
+      cameraSelect.appendChild(option);
+    }
+
+    cameraSelect.value = String(data.selected);
+    manualIndex.value = cameraSelect.value;
+
+    setStatus(
+      `Found ${data.cameras.length} camera(s).`,
+      "ok"
+    );
+
+  } catch (err) {
+    setStatus(
+      "Camera scan failed: " + err.message,
+      "error"
+    );
+  }
+});
+
+cameraSelect.addEventListener("change", () => {
+  manualIndex.value = cameraSelect.value;
+});
+
+document.getElementById("useBtn").addEventListener("click", async () => {
+  const index = currentIndex();
+
+  setStatus(`Checking camera ${index}...`);
+
+  try {
+    const data = await api(
+      "/api/camera/select",
+      {
+        method: "POST",
+        body: JSON.stringify({index})
+      }
+    );
+
+    manualIndex.value = data.camera.index;
+
+    setStatus(
+      `Camera ${data.camera.index} selected (${data.camera.width}×${data.camera.height}).`,
+      "ok"
+    );
+
+  } catch (err) {
+    setStatus(
+      "Camera selection failed: " + err.message,
+      "error"
+    );
+  }
+});
+
+document.getElementById("previewBtn").addEventListener("click", async () => {
+  const index = currentIndex();
+
+  setStatus(`Opening preview for camera ${index}...`);
+
+  try {
+    await api(`/api/camera/test/${index}`);
+
+    preview.onerror = () => setStatus(
+      `Preview stream for camera ${index} stopped or could not be opened.`,
+      "error"
+    );
+
+    preview.src =
+      `/video_feed/${index}?t=${Date.now()}`;
+
+    preview.style.display = "block";
+    previewPlaceholder.style.display = "none";
+
+    setStatus(
+      `Previewing camera ${index}.`,
+      "ok"
+    );
+
+  } catch (err) {
+    setStatus(
+      "Preview failed: " + err.message,
+      "error"
+    );
+  }
+});
+
+document.getElementById("stopBtn").addEventListener("click", () => {
+  preview.src = "";
+  preview.style.display = "none";
+  previewPlaceholder.style.display = "block";
+  setStatus("Preview stopped.");
+});
+
+async function launchModule(name) {
+  // Release the Flask camera preview before opening a Python vision module.
+  // Otherwise Windows/OpenCV may report that the camera is already in use.
+  preview.src = "";
+  preview.style.display = "none";
+  previewPlaceholder.style.display = "block";
+
+  setStatus(
+    `Releasing camera preview and launching ${name.toUpperCase()} AI...`
+  );
+
+  await new Promise(resolve => setTimeout(resolve, 400));
+
+  try {
+    const data = await api(
+      `/api/launch/${name}`,
+      {
+        method: "POST",
+        body: "{}"
+      }
+    );
+
+    setStatus(
+      `${name.toUpperCase()} AI launched using ${data.script}`,
+      "ok"
+    );
+
+  } catch (err) {
+    setStatus(
+      "Module launch failed: " + err.message,
+      "error"
+    );
+
+    await verifyModules();
+  }
+}
+
+document.getElementById("verifyBtn")
+  .addEventListener("click", verifyModules);
+
+healthCheck();
+verifyModules();
+</script>
+</body>
+</html>
